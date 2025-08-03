@@ -18,6 +18,7 @@ Features added
 Bugs fixed
 ----------
 
+* Avoid parallel workers depth write race in imgmath extension.
 * #14189: autodoc: Fix duplicate ``:no-index-entry:`` for modules.
   Patch by Adam Turner
 * #13713: Fix compatibility with MyST-Parser.

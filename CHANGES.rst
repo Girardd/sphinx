@@ -1,3 +1,9 @@
+NEXT
+====
+
+* Fix tests for Python 3.15.0a5+
+  Patch by Edgar Ramírez-Mondragón
+
 Release 9.1.0 (released Dec 31, 2025)
 =====================================
 

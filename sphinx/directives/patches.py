@@ -97,11 +97,48 @@ class Code(SphinxDirective):
     }
     has_content = True
 
+    # Options that exist in Sphinx but not in upstream Docutils ``code``.
+    # ``force`` was already supported before; emit a deprecation warning.
+    # All others are rejected with an error pointing to the correct alternative.
+    _SPHINX_ONLY_OPTIONS: dict[str, str] = {
+        'caption': 'Use the "code-block" directive instead.',
+        'dedent': 'Use the "code-block" directive instead.',
+        'emphasize-lines': 'Use the "code-block" directive instead.',
+        'force': '',  # handled separately: deprecation warning, still works
+        'linenos': 'Use ":number-lines:" instead.',
+        'lineno-start': 'Use ":number-lines:" instead.',
+    }
+
     def run(self) -> list[Node]:
         self.assert_has_content()
 
+        sphinx_only_used = self.options.keys() & self._SPHINX_ONLY_OPTIONS.keys()
+        if sphinx_only_used:
+            errors: list[str] = []
+            warnings: list[str] = []
+            for opt in sorted(sphinx_only_used):
+                msg = self._SPHINX_ONLY_OPTIONS[opt]
+                if opt == 'force':
+                    warnings.append(opt)
+                else:
+                    errors.append(f'* "{opt}": {msg}')
+            if warnings:
+                logger.warning(
+                    __('The "%s" option on the "code" directive is not part '
+                       'of Docutils\' "code" directive. Use the "code-block" '
+                       'directive instead.'),
+                    ', '.join(warnings),
+                )
+            if errors:
+                return [self.state.document.reporter.warning(
+                    __('The following option(s) on the "code" directive are '
+                       'not supported:\n\n%s'),
+                    line=self.lineno,
+                )]
+
         self.options = _normalize_options(self.options)
         code = '\n'.join(self.content)
+
         node = nodes.literal_block(
             code,
             code,
@@ -109,6 +146,7 @@ class Code(SphinxDirective):
             force='force' in self.options,
             highlight_args={},
         )
+
         self.add_name(node)
         set_source_info(self, node)
 
